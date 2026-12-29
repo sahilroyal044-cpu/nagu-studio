@@ -1,0 +1,32 @@
+name: Make Nagu Video
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  video:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libxi6 libxxf86vm1 libxfixes3 libxrender1 libxkbcommon0 libsm6 libgl1 libegl1
+          pip install "bpy==4.5.*"
+
+      - name: Make the video
+        run: python nagu.py
+
+      - name: Publish the MP4
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "nagu-${{ github.run_number }}" nagu_test.mp4 --title "Nagu video ${{ github.run_number }}" --notes "Test clip"
